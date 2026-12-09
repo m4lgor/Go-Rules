@@ -7,8 +7,13 @@ territory scoring, and SGF.
 It has no Godot dependency. [Immersive Go](https://github.com/m4lgor/Immersive-Go)
 uses it through a GDExtension, as a git submodule.
 
-> Status: the public API (`include/gorules/`) is defined; the implementation
-> (`src/`) is still to be written.
+> Status: first full implementation. Tests in `tests/` cover captures,
+> suicide, ko, positional and situational superko, passes, resignation, undo,
+> area and territory scoring, and SGF reading and writing.
+
+Known limits: seki is not detected (its empty points count as dame, which is
+right for area scoring but not always for territory scoring); SGF reads the
+main line only and refuses set-up stones after the first node.
 
 ## Build
 

@@ -15,7 +15,9 @@ namespace gorules {
 
 struct MoveResult {
     Illegal            illegal = Illegal::None;
-    std::vector<Point> captured;  // opponent stones removed by this move (empty for pass/resign)
+    // Stones removed by this move: the opponent's captured stones, or the
+    // mover's own chain after an allowed suicide. Empty for pass / resign.
+    std::vector<Point> captured;
 
     [[nodiscard]] explicit operator bool() const noexcept { return illegal == Illegal::None; }
 };
@@ -64,6 +66,10 @@ public:
     // Moves since the start position, in order.
     [[nodiscard]] const std::vector<Move>& history() const noexcept;
 
+    // The position the game started from (empty, or set up) and who moved first.
+    [[nodiscard]] const Board& start_board() const noexcept;
+    [[nodiscard]] Color        start_to_play() const noexcept;
+
 private:
     // Everything undo() has to restore. Implementation detail: change freely.
     struct State {
@@ -77,11 +83,19 @@ private:
         std::optional<Point> ko;
     };
 
-    Rules                        rules_;
-    State                        start_;
-    std::vector<State>           states_;   // states_.back() is the current state
-    std::vector<Move>            history_;  // history_.size() == states_.size() - 1
-    std::unordered_multiset<std::uint64_t> seen_;  // position hashes, for superko
+    // The single rules code path behind check() and play(): fills `next` and
+    // `captured` when the move is legal.
+    Illegal apply(const Move& move, State& next, std::vector<Point>& captured) const;
+
+    // Key used for superko: board hash, plus side to move for situational superko.
+    std::uint64_t position_key(const State& s) const noexcept;
+    bool          repeats(const State& s) const;
+
+    Rules                                  rules_;
+    State                                  start_;
+    std::vector<State>                     states_;   // states_.back() is the current state
+    std::vector<Move>                      history_;  // history_.size() == states_.size() - 1
+    std::unordered_multiset<std::uint64_t> seen_;     // position_key of every state, for superko
 };
 
 }  // namespace gorules
