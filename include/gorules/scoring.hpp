@@ -34,8 +34,9 @@ struct Score {
     float black = 0.f;
     float white = 0.f;
 
-    // Breakdown. Stones are counted only under area scoring, prisoners only
-    // under territory scoring (dead stones count as prisoners there).
+    // Breakdown, always filled. Area scoring adds stones + territory; territory
+    // scoring adds territory + prisoners (captures plus the opponent's dead stones).
+    // Seki gets no special treatment: empty points touching both colours are dame.
     int black_territory = 0;
     int white_territory = 0;
     int black_stones    = 0;

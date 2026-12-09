@@ -18,4 +18,4 @@ static_assert(Rules{} == Rules::chinese());
 static_assert(Rules::japanese().scoring == Scoring::Territory);
 static_assert(Rules::tromp_taylor().allow_suicide);
 
-int main() { return 0; }
+
